@@ -1,0 +1,87 @@
+# Shared by the wordpress and wpcli containers (both load wp-config.php).
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: wordpress
+  # Shared secret for purging Astro's page cache. Set the same value for Astro (frontend/.env).
+  # Read from the shell or a .env file next to this compose file; empty = purging disabled.
+  REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+  # Public URL of the Astro site (page links, "View page", admin bar). E.g. https://your-site.netlify.app
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4321}
+  # Where WordPress sends cache purges. host.docker.internal = the machine running Astro locally.
+  # For Netlify: https://your-site.netlify.app/api/revalidate
+  REVALIDATE_URL: ${REVALIDATE_URL:-http://host.docker.internal:4321/api/revalidate}
+  WORDPRESS_CONFIG_EXTRA: |
+    define('HEADLESS_FRONTEND_URL', getenv_docker('FRONTEND_URL', 'http://localhost:4321'));
+    define('HEADLESS_REVALIDATE_URL', getenv_docker('REVALIDATE_URL', ''));
+    define('HEADLESS_REVALIDATE_SECRET', getenv_docker('REVALIDATE_SECRET', ''));
+    define('WP_DEBUG_DISPLAY', false);
+
+# Lets containers reach services on the Docker host (Astro on :4321).
+x-host-gateway: &host-gateway
+  - "host.docker.internal:host-gateway"
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  wordpress:
+    # wordpress:7.1.5-php8.5-apache with www-data = your host uid (see wordpress/Dockerfile).
+    # Set HOST_UID/HOST_GID (e.g. in .env) if `id -u` isn't 1000.
+    build:
+      context: ./wordpress
+      args:
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+    image: wp-astro-wordpress:7.1.5-php8.5
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    extra_hosts: *host-gateway
+    environment:
+      <<: *wp-env
+      # Debug mode: WORDPRESS_DEBUG=1 docker compose up -d wordpress
+      # Notices, warnings and deprecations then show up in `docker compose logs wordpress`.
+      WORDPRESS_DEBUG: ${WORDPRESS_DEBUG:-}
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./wordpress/plugins:/var/www/html/wp-content/plugins
+      - ./wordpress/acf-json:/var/www/html/wp-content/acf-json
+      - ./wordpress/apache/php-logging.conf:/etc/apache2/conf-enabled/php-logging.conf:ro
+
+  # One-off WP-CLI container: docker compose run --rm wpcli sh /scripts/setup.sh
+  wpcli:
+    image: wordpress:cli-php8.5
+    profiles: ["tools"]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # same uid as www-data in the wordpress image
+    depends_on:
+      - wordpress
+    extra_hosts: *host-gateway
+    environment:
+      <<: *wp-env
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./wordpress/plugins:/var/www/html/wp-content/plugins
+      - ./wordpress/acf-json:/var/www/html/wp-content/acf-json
+      - ./wordpress/scripts:/scripts
+
+volumes:
+  db_data:
+  wp_data:

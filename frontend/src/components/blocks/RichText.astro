@@ -1,0 +1,16 @@
+---
+import type { RichTextBlock } from '../../lib/wp';
+
+type Props = RichTextBlock;
+const { content, width = 'narrow' } = Astro.props;
+---
+
+<section class="px-6 py-16 sm:py-20">
+  <div
+    class:list={[
+      'prose prose-lg prose-slate mx-auto prose-a:text-brand-600 prose-code:before:content-none prose-code:after:content-none',
+      width === 'wide' ? 'max-w-6xl' : 'max-w-3xl',
+    ]}
+    set:html={content}
+  />
+</section>

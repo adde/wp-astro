@@ -1,0 +1,23 @@
+---
+/** Default page template: renders the page's ACF blocks. */
+import BlockRenderer from '../components/BlockRenderer.astro';
+import { decodeEntities, getBlocks, type WPPage } from '../lib/wp';
+
+interface Props {
+  page: WPPage;
+}
+
+const { page } = Astro.props;
+const blocks = getBlocks(page);
+---
+
+{
+  blocks.length > 0 ? (
+    <BlockRenderer blocks={blocks} />
+  ) : (
+    <section class="mx-auto max-w-3xl px-6 py-24">
+      <h1 class="text-4xl font-bold tracking-tight">{decodeEntities(page.title.rendered)}</h1>
+      <p class="mt-4 text-slate-600">This page has no blocks yet. Add some in WordPress.</p>
+    </section>
+  )
+}

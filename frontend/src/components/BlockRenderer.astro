@@ -1,0 +1,41 @@
+---
+/**
+ * Maps each ACF flexible content row to an Astro component via its `acf_fc_layout` name.
+ * To add a block: add a layout in wordpress/mu-plugins/headless.php, create a component
+ * in ./blocks and register it below.
+ */
+import type { Block } from '../lib/wp';
+import Hero from './blocks/Hero.astro';
+import RichText from './blocks/RichText.astro';
+import MediaText from './blocks/MediaText.astro';
+import FeatureGrid from './blocks/FeatureGrid.astro';
+import Cta from './blocks/Cta.astro';
+import Faq from './blocks/Faq.astro';
+
+interface Props {
+  blocks: Block[];
+}
+
+const components: Record<Block['acf_fc_layout'], (props: any) => any> = {
+  hero: Hero,
+  rich_text: RichText,
+  media_text: MediaText,
+  feature_grid: FeatureGrid,
+  cta: Cta,
+  faq: Faq,
+};
+
+const { blocks } = Astro.props;
+---
+
+{
+  blocks.map((block) => {
+    const Component = components[block.acf_fc_layout];
+    if (Component) return <Component {...block} />;
+    return import.meta.env.DEV ? (
+      <div class="mx-auto my-4 max-w-6xl rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 p-4 text-sm text-amber-800">
+        No component registered for block <code>{(block as { acf_fc_layout: string }).acf_fc_layout}</code>
+      </div>
+    ) : null;
+  })
+}

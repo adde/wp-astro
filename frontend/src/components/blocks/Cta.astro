@@ -1,0 +1,28 @@
+---
+import type { CtaBlock } from '../../lib/wp';
+import Button from '../Button.astro';
+
+type Props = CtaBlock;
+const { heading, text, button } = Astro.props;
+---
+
+<section class="px-6 py-16 sm:py-24">
+  <div
+    class="relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand-700 px-8 py-16 text-center text-white shadow-xl sm:px-16"
+  >
+    <div
+      aria-hidden="true"
+      class="absolute -right-24 -bottom-24 -z-10 size-96 rounded-full bg-brand-400/40 blur-3xl"
+    >
+    </div>
+    <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{heading}</h2>
+    {text && <p class="mx-auto mt-4 max-w-xl text-lg text-white/80">{text}</p>}
+    {
+      button && (
+        <div class="mt-8">
+          <Button link={button} variant="inverted" />
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+import { imageSrc, type MediaTextBlock } from '../../lib/wp';
+import Button from '../Button.astro';
+
+type Props = MediaTextBlock;
+const { image, image_position = 'left', eyebrow, heading, content, cta } = Astro.props;
+const img = image ? imageSrc(image) : null;
+---
+
+<section class="px-6 py-16 sm:py-24">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <div class:list={[image_position === 'right' && 'lg:order-last']}>
+      {
+        img && image ? (
+          <img
+            src={img.src}
+            width={img.width}
+            height={img.height}
+            alt={image.alt}
+            loading="lazy"
+            class="aspect-4/3 w-full rounded-2xl object-cover shadow-xl"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            class="aspect-4/3 w-full rounded-2xl bg-linear-to-br from-brand-100 via-brand-200 to-brand-400 shadow-xl"
+          />
+        )
+      }
+    </div>
+    <div>
+      {eyebrow && <p class="mb-3 text-sm font-semibold tracking-wider text-brand-600 uppercase">{eyebrow}</p>}
+      {heading && <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{heading}</h2>}
+      {
+        content && (
+          <div
+            class="prose prose-slate mt-6 prose-a:text-brand-600 prose-code:before:content-none prose-code:after:content-none"
+            set:html={content}
+          />
+        )
+      }
+      {
+        cta && (
+          <div class="mt-8">
+            <Button link={cta} />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

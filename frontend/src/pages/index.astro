@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageContent from '../components/PageContent.astro';
+import { getPageById, getSite } from '../lib/wp';
+import { cachePage } from '../lib/cache';
+
+// The homepage is whatever page is set under Settings → Reading → "Your homepage displays".
+const site = await getSite();
+const page = site.frontPage ? await getPageById(site.frontPage) : null;
+
+cachePage(Astro);
+---
+
+<Layout site={site} title={page ? undefined : 'Welcome'}>
+  {
+    page ? (
+      <PageContent page={page} />
+    ) : (
+      <section class="mx-auto max-w-2xl px-6 py-32 text-center">
+        <h1 class="text-4xl font-bold tracking-tight">{site.name}</h1>
+        <p class="mt-4 text-slate-600">
+          No static front page is set. In WordPress go to <strong>Settings → Reading</strong> and choose a page as
+          your homepage.
+        </p>
+      </section>
+    )
+  }
+</Layout>

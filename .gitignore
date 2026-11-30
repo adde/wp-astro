@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.netlify/
+.astro/
+.env
+.env.*
+!.env.example
+
+# ACF Pro is licensed – don't commit it
+wordpress/plugins/*
+!wordpress/plugins/.gitkeep

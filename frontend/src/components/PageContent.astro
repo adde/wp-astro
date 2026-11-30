@@ -1,0 +1,23 @@
+---
+/**
+ * Picks the Astro template for a page based on the page template chosen in WordPress
+ * (Page Attributes → Template). To add a template: register it in headless_page_templates()
+ * in wordpress/mu-plugins/headless.php, create a component in src/templates/ and add it below.
+ */
+import type { WPPage } from '../lib/wp';
+import Default from '../templates/Default.astro';
+import Team from '../templates/Team.astro';
+
+interface Props {
+  page: WPPage;
+}
+
+const templates: Record<string, typeof Default> = {
+  team: Team,
+};
+
+const { page } = Astro.props;
+const Template = templates[page.template] ?? Default;
+---
+
+<Template page={page} />

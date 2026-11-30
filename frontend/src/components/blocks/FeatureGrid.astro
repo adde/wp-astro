@@ -1,0 +1,42 @@
+---
+import type { FeatureGridBlock } from '../../lib/wp';
+
+type Props = FeatureGridBlock;
+const { heading, intro, columns = '3', features } = Astro.props;
+
+// Full class names so Tailwind can detect them.
+const grid = {
+  '2': 'sm:grid-cols-2',
+  '3': 'sm:grid-cols-2 lg:grid-cols-3',
+  '4': 'sm:grid-cols-2 lg:grid-cols-4',
+};
+const items = Array.isArray(features) ? features : [];
+---
+
+<section class="px-6 py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl">
+    {
+      (heading || intro) && (
+        <div class="mx-auto mb-14 max-w-2xl text-center">
+          {heading && <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{heading}</h2>}
+          {intro && <p class="mt-4 text-lg text-pretty text-slate-600">{intro}</p>}
+        </div>
+      )
+    }
+    <ul class:list={['grid gap-6', grid[columns]]}>
+      {
+        items.map((feature) => (
+          <li class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            {feature.icon && (
+              <div class="mb-5 grid size-12 place-items-center rounded-xl bg-brand-50 text-2xl" aria-hidden="true">
+                {feature.icon}
+              </div>
+            )}
+            <h3 class="text-lg font-semibold">{feature.title}</h3>
+            {feature.text && <p class="mt-2 text-slate-600">{feature.text}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+---
+import type { FaqBlock } from '../../lib/wp';
+
+type Props = FaqBlock;
+const { heading, items } = Astro.props;
+const questions = Array.isArray(items) ? items : [];
+---
+
+<section class="px-6 py-16 sm:py-24">
+  <div class="mx-auto max-w-3xl">
+    {heading && <h2 class="mb-10 text-center text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h2>}
+    <div class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+      {
+        questions.map((item) => (
+          <details class="group px-6 py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+              {item.question}
+              <span
+                class="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition group-open:rotate-45"
+                aria-hidden="true"
+              >
+                +
+              </span>
+            </summary>
+            <div class="prose prose-slate mt-3 max-w-none text-slate-600" set:html={item.answer} />
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+# Netlify deploy for the Astro frontend. Connect the repo in Netlify; these settings are picked up automatically.
+# Set these environment variables in Netlify (Site configuration → Environment variables):
+#   WP_URL             Public URL of WordPress, e.g. https://cms.example.com
+#   REVALIDATE_SECRET  Same value as in WordPress; lets WordPress purge Netlify's CDN cache
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 7 needs Node >= 22.23.4 (same major as mise.toml). Functions use the build's Node version.
+  NODE_VERSION = "24"

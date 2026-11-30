@@ -1,0 +1,41 @@
+---
+/**
+ * Catch-all route: any WordPress page is served at its permalink path.
+ * "Example" -> /example, child page "Team" under "About" -> /about/team
+ */
+import Layout from '../layouts/Layout.astro';
+import PageContent from '../components/PageContent.astro';
+import { decodeEntities, getSite, resolvePage } from '../lib/wp';
+import { cachePage } from '../lib/cache';
+
+const [site, { page, redirect }] = await Promise.all([getSite(), resolvePage(Astro.params.slug ?? '')]);
+
+cachePage(Astro, { notFound: !page && !redirect });
+
+// e.g. /home -> / (front page) or a child page requested without its parent path.
+if (redirect) return Astro.redirect(redirect, 302);
+
+if (!page) Astro.response.status = 404;
+
+const title = page ? decodeEntities(page.title.rendered) : 'Page not found';
+---
+
+<Layout site={site} title={title}>
+  {
+    page ? (
+      <PageContent page={page} />
+    ) : (
+      <section class="mx-auto max-w-2xl px-6 py-32 text-center">
+        <p class="text-sm font-semibold text-brand-600">404</p>
+        <h1 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">Page not found</h1>
+        <p class="mt-4 text-slate-600">There is no published WordPress page at this address.</p>
+        <a
+          href="/"
+          class="mt-8 inline-block rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-500"
+        >
+          Back home
+        </a>
+      </section>
+    )
+  }
+</Layout>

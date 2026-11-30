@@ -1,0 +1,83 @@
+---
+/**
+ * "Team" page template (Page Attributes → Template → Team in WordPress).
+ *
+ * Shows how a template can change how a page renders: editors still control the blocks,
+ * but this template adds a team section that lives in code. If the page starts with a
+ * hero, the team section goes right after it; the remaining blocks follow.
+ */
+import BlockRenderer from '../components/BlockRenderer.astro';
+import { decodeEntities, getBlocks, type WPPage } from '../lib/wp';
+
+interface Props {
+  page: WPPage;
+}
+
+const { page } = Astro.props;
+const blocks = getBlocks(page);
+const [intro, rest] = blocks[0]?.acf_fc_layout === 'hero' ? [blocks.slice(0, 1), blocks.slice(1)] : [[], blocks];
+
+// Static demo data – this section is specific to the Team template.
+const team = [
+  { name: 'Alex Morgan', role: 'Tech lead', focus: 'Architecture & Astro', color: 'from-brand-500 to-brand-700' },
+  { name: 'Sam Lindqvist', role: 'WordPress developer', focus: 'ACF & REST API', color: 'from-sky-500 to-blue-700' },
+  { name: 'Robin Ek', role: 'Frontend developer', focus: 'Tailwind & accessibility', color: 'from-emerald-500 to-teal-700' },
+  { name: 'Kim Novak', role: 'UX designer', focus: 'Design systems', color: 'from-rose-500 to-pink-700' },
+  { name: 'Jamie Holm', role: 'Content editor', focus: 'Page building in WP', color: 'from-amber-500 to-orange-700' },
+  { name: 'Charlie Berg', role: 'DevOps', focus: 'Docker & hosting', color: 'from-violet-500 to-purple-700' },
+];
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('');
+---
+
+{
+  intro.length > 0 ? (
+    <BlockRenderer blocks={intro} />
+  ) : (
+    <section class="mx-auto max-w-6xl px-6 pt-24">
+      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{decodeEntities(page.title.rendered)}</h1>
+    </section>
+  )
+}
+
+<section class="px-6 py-16 sm:py-24" aria-labelledby="team-heading">
+  <div class="mx-auto max-w-6xl">
+    <div class="mx-auto mb-14 max-w-2xl text-center">
+      <p class="mb-3 text-sm font-semibold tracking-wider text-brand-600 uppercase">Rendered by the Team template</p>
+      <h2 id="team-heading" class="text-3xl font-bold tracking-tight sm:text-4xl">Meet the people behind the stack</h2>
+      <p class="mt-4 text-lg text-slate-600">
+        This section isn't a block. It comes from <code class="text-base">src/templates/Team.astro</code> and only
+        appears on pages that use the Team template.
+      </p>
+    </div>
+
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        team.map((member) => (
+          <li class="flex items-center gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div
+              class:list={[
+                'grid size-16 shrink-0 place-items-center rounded-full bg-linear-to-br text-lg font-semibold text-white',
+                member.color,
+              ]}
+              aria-hidden="true"
+            >
+              {initials(member.name)}
+            </div>
+            <div>
+              <h3 class="font-semibold">{member.name}</h3>
+              <p class="text-sm text-brand-700">{member.role}</p>
+              <p class="mt-1 text-sm text-slate-500">{member.focus}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<BlockRenderer blocks={rest} />
