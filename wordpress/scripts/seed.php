@@ -37,6 +37,44 @@ function seed_link(int $page_id, string $title): array
     return ['title' => $title, 'url' => get_permalink($page_id), 'target' => ''];
 }
 
+/**
+ * Imports an image from scripts/images into the media library and returns its ID.
+ * Imported once: re-runs reuse the attachment (tagged with the _seed_image meta key).
+ */
+function seed_image(string $file, string $title, string $alt): int
+{
+    $existing = get_posts([
+        'post_type'   => 'attachment',
+        'post_status' => 'inherit',
+        'meta_key'    => '_seed_image',
+        'meta_value'  => $file,
+        'fields'      => 'ids',
+        'numberposts' => 1,
+    ]);
+
+    if ($existing) {
+        $id = $existing[0];
+    } else {
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+
+        // media_handle_sideload() moves the file into uploads, so give it a copy.
+        $tmp = wp_tempnam($file);
+        copy(__DIR__ . '/images/' . $file, $tmp);
+        $id = media_handle_sideload(['name' => $file, 'tmp_name' => $tmp], 0, $title);
+        if (is_wp_error($id)) {
+            @unlink($tmp);
+            WP_CLI::error("Could not import {$file}: " . $id->get_error_message());
+        }
+        update_post_meta($id, '_seed_image', $file);
+        WP_CLI::log("Imported image: {$file}");
+    }
+
+    update_post_meta($id, '_wp_attachment_image_alt', $alt);
+    return $id;
+}
+
 // Remove the default WordPress sample page so it doesn't show up in the menu.
 if ($sample = get_page_by_path('sample-page', OBJECT, 'page')) {
     wp_delete_post($sample->ID, true);
@@ -51,6 +89,12 @@ $team  = seed_page('Team', 'team', $about, 0);
 
 // The Team page uses the "Team" page template (see headless_page_templates()).
 update_post_meta($team, '_wp_page_template', 'team');
+
+$routing_image = seed_image(
+    'dynamic-routing.png',
+    'Dynamic routing',
+    'The Team page, nested under About in wp-admin, open in the browser at localhost:4321/about/team.'
+);
 
 update_option('show_on_front', 'page');
 update_option('page_on_front', $home);
@@ -78,6 +122,7 @@ update_field('field_blocks', [
     ],
     [
         'acf_fc_layout'  => 'media_text',
+        'image'          => $routing_image,
         'image_position' => 'right',
         'eyebrow'        => 'Dynamic routing',
         'heading'        => 'Create a page, get a route',
