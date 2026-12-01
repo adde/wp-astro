@@ -173,6 +173,23 @@ add_action('admin_bar_menu', function (WP_Admin_Bar $admin_bar) {
 }, 100);
 
 /* -------------------------------------------------------------------------
+ * Uploaded images are saved as AVIF: every generated size, and the full-size
+ * image too (WordPress keeps the uploaded original as `original_image`).
+ * Applies to new uploads only; regenerate existing ones with
+ * `wp media regenerate`. GIFs are left alone so animations survive.
+ * Skipped if the server's image editor (GD/Imagick) can't write AVIF.
+ * ---------------------------------------------------------------------- */
+add_filter('image_editor_output_format', function (array $formats): array {
+    if (!wp_image_editor_supports(['mime_type' => 'image/avif'])) {
+        return $formats;
+    }
+    foreach (['image/jpeg', 'image/png', 'image/webp', 'image/heic'] as $mime) {
+        $formats[$mime] = 'image/avif';
+    }
+    return $formats;
+});
+
+/* -------------------------------------------------------------------------
  * ACF Local JSON: field groups live in wordpress/acf-json (mounted at
  * wp-content/acf-json) and are version controlled. Editing a field group in
  * wp-admin writes the JSON file; a newer JSON file (e.g. after git pull) shows

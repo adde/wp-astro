@@ -71,6 +71,7 @@ Run `docker compose up -d wordpress` without the variable to turn debug mode off
 - Rewrites page permalinks to the Astro URL (`HEADLESS_FRONTEND_URL`, set in `docker-compose.yml`). As a result, "View page" in wp-admin and ACF link fields point at the frontend.
 - Registers **page templates** (currently *Team*), which appear under Page Attributes → Template. There are no PHP template files: the REST API returns the chosen template as `template`, and Astro renders the matching component.
 - Registers a **Main menu** location, which also turns on **Appearance → Menus** for the block theme. Astro's header shows whatever menu is assigned to that location, with child items as dropdowns (two levels). If no menu is assigned, it falls back to the top-level pages.
+- Saves uploaded JPEG, PNG, WebP and HEIC images as **AVIF**: the full-size image and every generated size. WordPress keeps the uploaded file as the original. GIFs are left as they are so animations keep working. This only applies to new uploads. To convert existing images, run `docker compose run --rm wpcli wp media regenerate --yes`.
 - Adds `GET /wp-json/headless/v1/site`, which returns the site name, the front page ID and the main menu as a nested tree.
 
 ### Astro: `frontend/`
